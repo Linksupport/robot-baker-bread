@@ -128,3 +128,28 @@ Applied all seven fixes and re-rendered:
   the byte count. Docstring retained explaining draw.py provenance + no-Pillow grader.
 - Verification: `MAKEFUN_OUTPUT_DIR=./verify_out python3 -P -s main.py` wrote
   `verify_out/entry.png` (178122 bytes); sha256 matches `entry.png`. [PASS]
+
+## Fix round 4 — pure-stdlib rasterizer (per FIX4.md)
+
+- Replaced the base64 payload approach entirely: `main.py` now renders the
+  scene itself with a tiny pure-stdlib rasterizer and encodes PNG via
+  zlib+struct+binascii.crc32 (no Pillow, no data files). Authored in full
+  with the write tool.
+- Renderer: SS=2 supersampling -> 2048x2048 `bytearray` framebuffer, box
+  downscale to 1024x1024, filter-0 rows, `zlib.compress(..., 9)`.
+- Primitives: per-row span fills for rect, rounded_rect (corner circles),
+  ellipse/circle (row half-width from equation), polygon (scanline edge
+  intersections), thick_line (as polygon), ellipse outline strokes, arc as
+  polyline, soft shadows/flour via source-over `blend_ellipse`.
+- Scene re-expressed to match draw.py: cream->peach gradient, arched
+  pale-blue window + cross frame, pendant lamp, wooden counter bottom fifth,
+  flour sacks/jars, cat peeking, round cream robot with teal dome head,
+  crooked chef hat, glossy up-looking eyes, rosy cheeks, smile, antenna
+  bulb, smaller strapped apron, teal arms gripping a tall lopsided sourdough
+  loaf (3 slashes, bubble bulge, flag), sweat drop, sparkles, flour puffs,
+  flour footprints on counter top. No text.
+- Verification: `MAKEFUN_OUTPUT_DIR=./verify_out python3 main.py` wrote
+  `verify_out/entry.png` (34082 bytes). PNG signature ok, IHDR 1024x1024,
+  bit depth 8, color type 2 (RGB), size < 1 MiB, runtime ~2.85s < 30s. [PASS]
+- Cleanup: deleted `png_data.b64` and `entry.png` (not submitted); kept
+  `draw.py` as the Pillow provenance renderer.
